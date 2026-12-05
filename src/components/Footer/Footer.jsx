@@ -12,7 +12,7 @@ const Footer = () => {
 
           <div className="flex space-x-6">
             <a
-              href="#inicio"
+              href="#início"
               className="text-gray-400 hover:text-white transition-colors"
             >
               Início

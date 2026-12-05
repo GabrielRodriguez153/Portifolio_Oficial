@@ -1,192 +1,256 @@
-import emailjs from '@emailjs/browser';
-import React, { useState } from 'react';
+import emailjs from "@emailjs/browser";
+import { useState } from "react";
+import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+import { HiOutlineLocationMarker, HiOutlineMail, HiOutlinePhone } from "react-icons/hi";
+import SectionHeading from "../../components/SectionHeading/SectionHeading";
+
+const EMAILJS = {
+  serviceId: "service_te6btmh",
+  templateId: "template_lsd3cad",
+  publicKey: "2tFmtr9gTxC4bne5i",
+};
+
+const fieldClass =
+  "w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-800 outline-none transition focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-500/15 disabled:cursor-not-allowed disabled:opacity-60";
+
+const contactInfo = [
+  {
+    icon: HiOutlineMail,
+    title: "E-mail",
+    value: "gabrodriguez153@gmail.com",
+    href: "mailto:gabrodriguez153@gmail.com",
+  },
+  {
+    icon: HiOutlinePhone,
+    title: "Telefone",
+    value: "(13) 99695-2931",
+    href: "tel:+5513996952931",
+  },
+  {
+    icon: HiOutlineLocationMarker,
+    title: "Localização",
+    value: "Registro, SP - Brasil",
+  },
+];
+
+const socialLinks = [
+  {
+    icon: FaLinkedinIn,
+    label: "LinkedIn",
+    url: "https://www.linkedin.com/in/gabrielhrodriguez/",
+  },
+  {
+    icon: FaGithub,
+    label: "GitHub",
+    url: "https://github.com/GabrielRodriguez153",
+  },
+];
 
 const Contact = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState('');
+  const [status, setStatus] = useState(null);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (isLoading) return;
+
     setIsLoading(true);
-    setMessage('');
+    setStatus(null);
 
-  const formData = {
-      name: e.target.name.value,
-      email: e.target.email.value,
-      subject: e.target.subject.value,
-      message: e.target.message.value,
-      date: new Date().toLocaleString('pt-BR')
-  };
-  
-  try {
-      
+    const data = new FormData(event.currentTarget);
+    const formData = {
+      name: data.get("name"),
+      email: data.get("email"),
+      subject: data.get("subject"),
+      message: data.get("message"),
+      date: new Date().toLocaleString("pt-BR"),
+    };
+
+    try {
       await emailjs.send(
-        'service_te6btmh',
-        'template_lsd3cad', 
+        EMAILJS.serviceId,
+        EMAILJS.templateId,
         formData,
-        '2tFmtr9gTxC4bne5i' 
+        EMAILJS.publicKey
       );
 
-      setMessage('Mensagem enviada com sucesso! Entrarei em contato em breve.');
-      e.target.reset();
+      setStatus({
+        type: "success",
+        text: "Mensagem enviada. Vou retornar em breve.",
+      });
+      event.currentTarget.reset();
     } catch (error) {
-      console.error('Erro ao enviar email:', error);
-      setMessage('Erro ao enviar mensagem. Tente novamente ou me envie um email diretamente.');
+      console.error("Erro ao enviar email:", error);
+      setStatus({
+        type: "error",
+        text: "Não consegui enviar agora. Tente de novo ou me chame direto no e-mail.",
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
-
-  const contactInfo = [
-    {
-      icon: "fas fa-envelope",
-      title: "E-mail",
-      value: "gabrodriguez153@gmail.com",
-    },
-    {
-      icon: "fas fa-phone",
-      title: "Telefone",
-      value: "(13) 99695-2931",
-    },
-    {
-      icon: "fas fa-map-marker-alt",
-      title: "Localização",
-      value: "Registro, SP - Brasil",
-    },
-  ];
-
-  const socialLinks = [
-    { icon: "fab fa-linkedin-in", url: "https://www.linkedin.com/in/gabrielhrodriguez/" },
-    { icon: "fab fa-github", url: "https://github.com/GabrielRodriguez153" },
-  ];
-
   return (
     <section
       id="contato"
-      className="py-25 md:py-24 bg-gradient-to-br from-blue-50 to-orange-50"
+      className="bg-gradient-to-br from-blue-50 to-orange-50 py-20 md:py-28"
     >
       <div className="container mx-auto px-6">
-        <h2 className="text-3xl font-bold text-center mb-4">
-          Entre em Contato
-        </h2>
-        <p className="text-gray-600 text-center max-w-2xl mx-auto mb-12">
-          Vamos trabalhar juntos! Entre em contato para discutir seu próximo
-          projeto.
-        </p>
+        <SectionHeading
+          eyebrow="Contato"
+          title="Entre em contato"
+          description="Tem um projeto, uma vaga ou uma ideia? Me conta o contexto que eu respondo."
+        />
 
-        <div className="flex flex-col lg:flex-row gap-12">
-          <div className="lg:w-1/2">
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-6 bg-white p-8 rounded-2xl shadow-lg"
-            >
-              <div>
-                <label
-                  htmlFor="name"
-                  className="block text-gray-700 mb-2 font-medium"
-                >
-                  Nome
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                  placeholder="Seu nome"
-                  required
-                />
-              </div>
+        <div className="grid items-start gap-8 lg:grid-cols-2">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-5 rounded-3xl bg-white p-6 shadow-lg sm:p-8"
+          >
+            <div>
+              <label htmlFor="name" className="mb-2 block text-sm font-medium text-gray-700">
+                Nome
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                required
+                disabled={isLoading}
+                placeholder="Seu nome"
+                className={fieldClass}
+              />
+            </div>
 
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-gray-700 mb-2 font-medium"
-                >
-                  E-mail
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                  placeholder="seu@email.com"
-                  required
-                />
-              </div>
+            <div>
+              <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">
+                E-mail
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                disabled={isLoading}
+                placeholder="seu@email.com"
+                className={fieldClass}
+              />
+            </div>
 
-              <div>
-                <label
-                  htmlFor="subject"
-                  className="block text-gray-700 mb-2 font-medium"
-                >
-                  Assunto
-                </label>
-                <input
-                  type="text"
-                  id="subject"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                  placeholder="Assunto da mensagem"
-                  required
-                />
-              </div>
+            <div>
+              <label htmlFor="subject" className="mb-2 block text-sm font-medium text-gray-700">
+                Assunto
+              </label>
+              <input
+                id="subject"
+                name="subject"
+                type="text"
+                required
+                disabled={isLoading}
+                placeholder="Sobre o que vamos falar?"
+                className={fieldClass}
+              />
+            </div>
 
-              <div>
-                <label
-                  htmlFor="message"
-                  className="block text-gray-700 mb-2 font-medium"
-                >
-                  Mensagem
-                </label>
-                <textarea
-                  id="message"
-                  rows="5"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                  placeholder="Sua mensagem..."
-                  required
-                ></textarea>
-              </div>
+            <div>
+              <label htmlFor="message" className="mb-2 block text-sm font-medium text-gray-700">
+                Mensagem
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                rows="5"
+                required
+                disabled={isLoading}
+                placeholder="Conta um pouco do projeto, prazo e o que você precisa."
+                className={fieldClass}
+              ></textarea>
+            </div>
 
-              <button
-                type="submit"
-                className="w-full bg-orange-500 text-white py-3 rounded-lg font-medium hover:bg-orange-600 transition-colors shadow-lg"
+            {status && (
+              <p
+                role="status"
+                className={`rounded-xl border px-4 py-3 text-sm ${
+                  status.type === "success"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-red-200 bg-red-50 text-red-800"
+                }`}
               >
-                Enviar Mensagem
-              </button>
-            </form>
-          </div>
+                {status.text}
+              </p>
+            )}
 
-          <div className="lg:w-1/2">
-            <div className="bg-white p-8 rounded-2xl shadow-lg">
-              <h3 className="text-2xl font-bold mb-6">
-                Informações de Contato
-              </h3>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full cursor-pointer rounded-xl bg-orange-500 py-3.5 font-semibold text-white shadow-lg transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isLoading ? "Enviando..." : "Enviar mensagem"}
+            </button>
+          </form>
 
-              <div className="space-y-6">
-                {contactInfo.map((info, index) => (
-                  <div key={index} className="flex items-start">
-                    <div className="bg-orange-500/10 p-3 rounded-lg mr-4">
-                      <i className={`${info.icon} text-orange-500 text-xl`}></i>
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-lg">{info.title}</h4>
-                      <p className="text-gray-600">{info.value}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+          <div className="rounded-3xl bg-white p-6 shadow-lg sm:p-8">
+            <h3 className="mb-6 text-2xl font-bold text-gray-900">
+              Informações de contato
+            </h3>
 
-              <div className="mt-8">
-                <h4 className="font-semibold text-lg mb-4">Redes Sociais</h4>
-                <div className="flex space-x-4">
-                  {socialLinks.map((social, index) => (
+            <ul className="space-y-4">
+              {contactInfo.map((info) => {
+                const Icon = info.icon;
+                const content = (
+                  <>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500">
+                      <Icon className="text-xl" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <span className="block font-semibold text-gray-900">
+                        {info.title}
+                      </span>
+                      <span className="block text-gray-600 break-words">
+                        {info.value}
+                      </span>
+                    </span>
+                  </>
+                );
+
+                return (
+                  <li key={info.title}>
+                    {info.href ? (
+                      <a
+                        href={info.href}
+                        className="flex items-start gap-4 rounded-2xl p-2 transition hover:bg-orange-50"
+                      >
+                        {content}
+                      </a>
+                    ) : (
+                      <div className="flex items-start gap-4 p-2">{content}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="mt-8 border-t border-gray-100 pt-6">
+              <h4 className="mb-4 font-semibold text-gray-900">Redes sociais</h4>
+              <div className="flex flex-wrap gap-3">
+                {socialLinks.map((social) => {
+                  const Icon = social.icon;
+                  return (
                     <a
-                      key={index}
+                      key={social.label}
                       href={social.url}
-                      className="bg-gray-100 p-4 rounded-xl text-gray-700 hover:bg-orange-500 hover:text-white transition-colors text-lg"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.label}
+                      className="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-4 py-3 font-medium text-gray-700 transition hover:bg-orange-500 hover:text-white"
                     >
-                      <i className={social.icon}></i>
+                      <Icon aria-hidden="true" />
+                      {social.label}
                     </a>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             </div>
           </div>

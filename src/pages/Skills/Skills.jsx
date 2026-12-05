@@ -1,206 +1,171 @@
 import { useState } from "react";
+import SectionHeading from "../../components/SectionHeading/SectionHeading";
 import { skillsData } from "../../data/skillsData";
+
+const categoryConfig = {
+  all: {
+    label: "Todas",
+    gradient: "from-orange-500 to-red-500",
+    bgColor: "bg-orange-50",
+    borderColor: "border-orange-200",
+    textColor: "text-orange-700",
+  },
+  frontend: {
+    label: "Frontend",
+    gradient: "from-blue-500 to-cyan-500",
+    bgColor: "bg-blue-50",
+    borderColor: "border-blue-200",
+    textColor: "text-blue-700",
+  },
+  backend: {
+    label: "Backend",
+    gradient: "from-green-500 to-emerald-500",
+    bgColor: "bg-green-50",
+    borderColor: "border-green-200",
+    textColor: "text-green-700",
+  },
+  database: {
+    label: "Banco de Dados",
+    gradient: "from-purple-500 to-violet-500",
+    bgColor: "bg-purple-50",
+    borderColor: "border-purple-200",
+    textColor: "text-purple-700",
+  },
+  tools: {
+    label: "Ferramentas",
+    gradient: "from-amber-500 to-orange-500",
+    bgColor: "bg-amber-50",
+    borderColor: "border-amber-200",
+    textColor: "text-amber-700",
+  },
+};
+
+const categoryOrder = ["frontend", "backend", "database", "tools"];
+
+const countByCategory = (key) =>
+  key === "all"
+    ? skillsData.length
+    : skillsData.filter((skill) => skill.category === key).length;
+
+const SkillCard = ({ skill, progressClass }) => {
+  const Icon = skill.icon;
+
+  return (
+    <article className="rounded-2xl border border-white/80 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+      <div className="mb-4 flex items-center gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-50">
+          <Icon className={`text-2xl ${skill.iconColor}`} aria-hidden="true" />
+        </div>
+        <div className="min-w-0">
+          <h3 className="font-semibold text-gray-900">{skill.title}</h3>
+          <p className="truncate text-sm text-gray-500">{skill.description}</p>
+        </div>
+      </div>
+
+      <div className="mb-3">
+        <div className="mb-1.5 flex items-center justify-between text-xs font-semibold tracking-wide text-gray-500 uppercase">
+          <span>Nível</span>
+          <span className="text-sm text-gray-900">{skill.level}%</span>
+        </div>
+        <div
+          className="h-2.5 overflow-hidden rounded-full bg-gray-200"
+          role="meter"
+          aria-valuenow={skill.level}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Nível em ${skill.title}`}
+        >
+          <div
+            className={`skill-bar h-full rounded-full bg-gradient-to-r ${progressClass}`}
+            style={{ width: `${skill.level}%` }}
+          ></div>
+        </div>
+      </div>
+
+      <p className="text-sm leading-relaxed text-gray-600">{skill.details}</p>
+    </article>
+  );
+};
 
 const Skills = () => {
   const [activeFilter, setActiveFilter] = useState("all");
 
-  const categoryConfig = {
-    all: {
-      label: "Todas",
-      gradient: "from-orange-500 to-red-500",
-      bgColor: "bg-orange-50",
-      borderColor: "border-orange-200",
-      textColor: "text-orange-700",
-      hoverGradient: "hover:from-orange-600 hover:to-red-600",
-      cardBorder: "border-l-4 border-l-orange-500",
-      progressGradient: "from-orange-500 to-red-500",
-    },
-    frontend: {
-      label: "Frontend",
-      gradient: "from-blue-500 to-cyan-500",
-      bgColor: "bg-blue-50",
-      borderColor: "border-blue-200",
-      textColor: "text-blue-700",
-      hoverGradient: "hover:from-blue-600 hover:to-cyan-600",
-      cardBorder: "border-l-4 border-l-blue-500",
-      progressGradient: "from-blue-500 to-cyan-500",
-    },
-    backend: {
-      label: "Backend",
-      gradient: "from-green-500 to-emerald-500",
-      bgColor: "bg-green-50",
-      borderColor: "border-green-200",
-      textColor: "text-green-700",
-      hoverGradient: "hover:from-green-600 hover:to-emerald-600",
-      cardBorder: "border-l-4 border-l-green-500",
-      progressGradient: "from-green-500 to-emerald-500",
-    },
-    database: {
-      label: "Banco de Dados",
-      gradient: "from-purple-500 to-violet-500",
-      bgColor: "bg-purple-50",
-      borderColor: "border-purple-200",
-      textColor: "text-purple-700",
-      hoverGradient: "hover:from-purple-600 hover:to-violet-600",
-      cardBorder: "border-l-4 border-l-purple-500",
-      progressGradient: "from-purple-500 to-violet-500",
-    },
-    tools: {
-      label: "Ferramentas",
-      gradient: "from-amber-500 to-orange-500",
-      bgColor: "bg-amber-50",
-      borderColor: "border-amber-200",
-      textColor: "text-amber-700",
-      hoverGradient: "hover:from-amber-600 hover:to-orange-600",
-      cardBorder: "border-l-4 border-l-amber-500",
-      progressGradient: "from-amber-500 to-orange-500",
-    },
-  };
-
-  const filters = Object.keys(categoryConfig).map((key) => ({
-    key,
-    label: categoryConfig[key].label,
-  }));
-
-  const filteredSkills =
-    activeFilter === "all"
-      ? skillsData
-      : skillsData.filter((skill) => skill.category === activeFilter);
-
-  const groupedSkills = filteredSkills.reduce((acc, skill) => {
-    if (!acc[skill.category]) {
-      acc[skill.category] = [];
-    }
-    acc[skill.category].push(skill);
-    return acc;
-  }, {});
-
-  const SkillCard = ({ skill, category }) => {
-    const IconComponent = skill.icon;
-    const config = categoryConfig[category];
-
-    return (
-      <div
-        key={skill.id}
-        className={`skill-card bg-white p-4 rounded-xl shadow-md card-hover animate-fadeIn hover:shadow-lg transition-all duration-300 ${config.cardBorder}`}
-      >
-        <div className="flex items-center mb-3">
-          <div className="bg-gray-100 p-2 rounded-lg mr-3">
-            <IconComponent className={`text-xl ${skill.iconColor}`} />
-          </div>
-          <div className="flex-1">
-            <h3 className="font-bold text-gray-800">{skill.title}</h3>
-            <p className="text-gray-600 text-sm">{skill.description}</p>
-          </div>
-        </div>
-        <div className="w-full bg-gray-200 rounded-full h-2 mb-3">
-          <div
-            className={`h-2 rounded-full bg-gradient-to-r ${config.progressGradient} transition-all duration-1000 ease-out`}
-            style={{ width: `${skill.level}%` }}
-          ></div>
-        </div>
-        <p className="text-xs text-gray-600 leading-relaxed">{skill.details}</p>
-      </div>
-    );
-  };
+  const groups = categoryOrder
+    .filter((key) => activeFilter === "all" || activeFilter === key)
+    .map((key) => ({
+      key,
+      config: categoryConfig[key],
+      skills: skillsData.filter((skill) => skill.category === key),
+    }))
+    .filter((group) => group.skills.length > 0);
 
   return (
     <section
       id="skills"
-      className="py-22 md:py-24 bg-gradient-to-br from-blue-50 to-orange-50"
+      className="bg-gradient-to-br from-blue-50 to-orange-50 py-20 md:py-28"
     >
       <div className="container mx-auto px-6">
-        <h2 className="text-3xl font-bold text-center mb-4">Minhas Skills</h2>
-        <p className="text-gray-600 text-center max-w-2xl mx-auto mb-12">
-          Tecnologias e ferramentas que domino e utilizo no meu dia a dia
-        </p>
+        <SectionHeading
+          eyebrow="Skills"
+          title="Minhas skills"
+          description="Tecnologias e ferramentas que uso para tirar um produto do rascunho e colocar no ar."
+        />
 
-        <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {filters.map((filter) => {
-            const config = categoryConfig[filter.key];
-            const isActive = activeFilter === filter.key;
+        <div className="mb-10 flex flex-wrap justify-center gap-2.5">
+          {Object.entries(categoryConfig).map(([key, config]) => {
+            const isActive = activeFilter === key;
 
             return (
               <button
-                key={filter.key}
-                onClick={() => setActiveFilter(filter.key)}
-                className={`
-                  filter-btn px-5 py-2.5 rounded-xl font-semibold transition-all duration-300 cursor-pointer
-                  ${
-                    isActive
-                      ? `bg-gradient-to-r ${config.gradient} text-white shadow-lg scale-105`
-                      : `bg-white ${config.textColor} border-2 ${config.borderColor} hover:bg-gradient-to-r ${config.hoverGradient} hover:text-white hover:border-transparent`
-                  }
-                `}
+                key={key}
+                type="button"
+                onClick={() => setActiveFilter(key)}
+                aria-pressed={isActive}
+                className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition duration-300 ${
+                  isActive
+                    ? `bg-gradient-to-r ${config.gradient} text-white shadow-md`
+                    : "border border-gray-200 bg-white text-gray-700 hover:border-orange-200 hover:text-orange-600"
+                }`}
               >
-                {filter.label}
+                {config.label}
+                <span className={`ml-2 ${isActive ? "text-white/80" : "text-gray-400"}`}>
+                  {countByCategory(key)}
+                </span>
               </button>
             );
           })}
         </div>
 
         <div className="space-y-8">
-          {activeFilter === "all" ? (
-            Object.entries(groupedSkills).map(([category, skills]) => {
-              const config = categoryConfig[category];
-              return (
-                <div
-                  key={category}
-                  className={`rounded-2xl p-6 ${config.bgColor} ${config.borderColor} border shadow-sm`}
-                >
-                  <div className="flex items-center mb-6">
-                    <div
-                      className={`w-3 h-8 rounded-full bg-gradient-to-r ${config.gradient} mr-3`}
-                    ></div>
-                    <h3 className={`text-2xl font-bold ${config.textColor}`}>
-                      {config.label}
-                    </h3>
-                    <span className="ml-3 px-3 py-1 text-sm rounded-full bg-white border shadow-sm">
-                      {skills.length} skills
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {skills.map((skill) => (
-                      <SkillCard
-                        key={skill.id}
-                        skill={skill}
-                        category={category}
-                      />
-                    ))}
-                  </div>
-                </div>
-              );
-            })
-          ) : (
+          {groups.map((group) => (
             <div
-              className={`rounded-2xl p-6 ${categoryConfig[activeFilter]?.bgColor} ${categoryConfig[activeFilter]?.borderColor} border shadow-sm`}
+              key={group.key}
+              className={`rounded-3xl border p-5 shadow-sm md:p-6 ${group.config.bgColor} ${group.config.borderColor}`}
             >
-              <div className="flex items-center mb-6">
-                <div
-                  className={`w-3 h-8 rounded-full bg-gradient-to-r ${categoryConfig[activeFilter]?.gradient} mr-3`}
-                ></div>
-                <h3
-                  className={`text-2xl font-bold ${categoryConfig[activeFilter]?.textColor}`}
-                >
-                  {categoryConfig[activeFilter]?.label}
+              <div className="mb-5 flex items-center gap-3">
+                <span
+                  className={`h-8 w-1.5 rounded-full bg-gradient-to-b ${group.config.gradient}`}
+                  aria-hidden="true"
+                ></span>
+                <h3 className={`text-xl font-bold md:text-2xl ${group.config.textColor}`}>
+                  {group.config.label}
                 </h3>
-                <span className="ml-3 px-3 py-1 text-sm rounded-full bg-white border shadow-sm">
-                  {filteredSkills.length} skills
+                <span className="rounded-full border border-white bg-white px-2.5 py-0.5 text-xs font-medium text-gray-500">
+                  {group.skills.length}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredSkills.map((skill) => (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {group.skills.map((skill) => (
                   <SkillCard
-                    key={skill.id}
+                    key={`${activeFilter}-${skill.id}`}
                     skill={skill}
-                    category={activeFilter}
+                    progressClass={group.config.gradient}
                   />
                 ))}
               </div>
             </div>
-          )}
+          ))}
         </div>
       </div>
     </section>
